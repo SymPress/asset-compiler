@@ -4,6 +4,10 @@ All notable changes to this package will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions should follow semantic versioning.
 
+## 1.0.8 — 2026-11-28
+
+- Update the locked Symfony components to 8.1.12 for the November 25 security advisories.
+
 ## 1.0.7 — 2026-11-23
 
 - Security: the `github-artifact` adapter only uses artifacts from workflow runs of the configured repository itself, never from forks, and, when the package has a Composer reference, only artifacts built for that exact commit. Without a match the compiler falls back to the local build.
