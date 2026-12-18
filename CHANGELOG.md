@@ -4,6 +4,10 @@ All notable changes to this package will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions should follow semantic versioning.
 
+## 1.0.9 — 2026-12-18
+
+- Update affected Symfony components in the lock file to 8.1.15. Update the development lock to Composer 2.11.4.
+
 ## 1.0.8 — 2026-11-28
 
 - Update the locked Symfony components to 8.1.12 for the November 25 security advisories.
