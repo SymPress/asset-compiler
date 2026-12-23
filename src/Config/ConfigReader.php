@@ -131,6 +131,8 @@ final readonly class ConfigReader
             $base = $root->defaults;
         }
 
+        $projectConfig = $this->modes->root(self::stringKeyedArray(array_replace_recursive($base, $rootOverride ?? [])));
+
         if (!$forceDefaults && $hasPackageExtra) {
             $base = array_replace_recursive($base, $packageExtra);
         }
@@ -174,9 +176,10 @@ final readonly class ConfigReader
             precompiledAssets: $this->precompiledAssets(
                 $this->value($base, 'precompiled') ?? $this->value($base, 'pre-compiled'),
             ),
+            // Only the project may loosen this rule; a package can only make it stricter.
             requirePrecompiledChecksum: $this->bool(
-                $this->value($base, 'require-precompiled-checksum'),
-                $root->requirePrecompiledChecksum,
+                $this->value($projectConfig, 'require-precompiled-checksum'),
+                $root->requirePrecompiledChecksum || $this->bool($this->value($base, 'require-precompiled-checksum'), false),
             ),
         );
 
