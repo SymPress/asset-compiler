@@ -4,6 +4,10 @@ All notable changes to this package will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions should follow semantic versioning.
 
+## 1.0.11 — 2026-12-24
+
+- Security: a package can no longer switch off `require-precompiled-checksum` for its own remote archives. Only the root project can, for all packages or for one package under `packages`. Installs that relied on a package's own `false` now stop with "Missing SHA-256 checksum" until the package adds a checksum or the project allows it.
+
 ## 1.0.10 — 2026-12-23
 
 - Refuse ZIP entries that contain more data than they declare, also when they declare a size of 0. Such entries were not counted towards the total extraction limit.
