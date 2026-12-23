@@ -54,7 +54,7 @@ installation settings. Remaining existing configuration keys remain supported.
 | `source-paths` | string list | alias for `src-paths` | Compatibility alias. |
 | `timeout` | integer | `900` | Process timeout in seconds. Minimum value is `60`. |
 | `isolated-cache` | boolean | root value | Override isolated package-manager cache behavior for one package. |
-| `require-precompiled-checksum` | boolean | root value | Override remote precompiled checksum enforcement for one package. |
+| `require-precompiled-checksum` | boolean | root value | Checksum enforcement for one package. In the package's own configuration only `true` has an effect; to allow archives without a checksum, set `false` for that package under `packages` in the root project. |
 | `precompiled` | object or object list | `[]` | Restore ZIP assets from archives or GitHub before falling back to local builds. |
 | `pre-compiled` | object or object list | alias for `precompiled` | Migration alias. |
 

@@ -7,6 +7,7 @@ namespace SymPress\AssetCompiler\Tests\Config;
 use Composer\Package\Package;
 use Composer\Package\RootPackage;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SymPress\AssetCompiler\Config\ConfigReader;
 use SymPress\AssetCompiler\Config\DependencyMode;
@@ -138,6 +139,43 @@ final class ConfigReaderTest extends TestCase
         $config = new ConfigReader(null, false)->rootConfig($package, '/project');
 
         self::assertTrue($config->requirePrecompiledChecksum);
+    }
+
+    /**
+     * @param array<string, mixed> $packageExtra
+     * @param array<string, mixed>|null $rootOverride
+     */
+    #[DataProvider('checksumPolicies')]
+    public function testOnlyTheRootProjectCanLoosenTheChecksumRule(bool $devMode, array $packageExtra, ?array $rootOverride, bool $required): void
+    {
+        $reader = new ConfigReader(null, $devMode);
+        $package = new Package('acme/package', '1.0.0.0', '1.0.0');
+        $package->setExtra([RootConfig::EXTRA_KEY => ['script' => 'build'] + $packageExtra]);
+
+        $build = $reader->buildConfig(
+            $package,
+            $reader->rootConfig(new RootPackage('acme/root', '1.0.0.0', '1.0.0'), '/project'),
+            [],
+            $rootOverride,
+            false,
+        );
+
+        self::assertNotNull($build);
+        self::assertSame($required, $build->requirePrecompiledChecksum);
+    }
+
+    /** @return iterable<string, array{bool, array<string, mixed>, array<string, mixed>|null, bool}> */
+    public static function checksumPolicies(): iterable
+    {
+        $off = ['require-precompiled-checksum' => false];
+        $on = ['require-precompiled-checksum' => true];
+
+        yield 'package cannot loosen' => [false, $off, null, true];
+        yield 'package mode cannot loosen' => [false, ['$mode' => ['$default' => $off]], null, true];
+        yield 'package mode cannot beat the project' => [false, ['$mode' => ['$default' => $off]], $on, true];
+        yield 'package can tighten' => [true, $on, null, true];
+        yield 'project can loosen one package' => [false, [], $off, false];
+        yield 'project decides over the package' => [false, $on, $off, false];
     }
 
     public function testBuildConfigFallsBackToPackageJsonBuildScript(): void
