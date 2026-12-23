@@ -111,6 +111,22 @@ final class PrecompiledAssetInstallerTest extends TestCase
         $this->installer()->install($workspace);
     }
 
+    public function testRejectsEntriesThatDeclareASizeOfZero(): void
+    {
+        $archive = $this->archive(['app.js' => str_repeat('a', 4096)]);
+        $bytes = (string) file_get_contents($archive);
+        // Uncompressed size: offset 22 in the local header, offset 24 in the central directory.
+        $bytes = substr_replace($bytes, pack('V', 0), (int) strpos($bytes, "PK\x03\x04") + 22, 4);
+        $bytes = substr_replace($bytes, pack('V', 0), (int) strpos($bytes, "PK\x01\x02") + 24, 4);
+        file_put_contents($archive, $bytes);
+        $workspace = $this->workspace($archive);
+
+        $this->expectException(PrecompiledAssetSecurityException::class);
+        $this->expectExceptionMessageMatches('/extraction limits/');
+
+        $this->installer()->install($workspace);
+    }
+
     public function testKeepsExistingAssetsWhenArchiveExtractionFails(): void
     {
         $archive = $this->archive(['../manifest.json' => '{"unsafe":true}']);

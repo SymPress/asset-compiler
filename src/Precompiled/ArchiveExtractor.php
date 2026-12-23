@@ -159,7 +159,8 @@ final readonly class ArchiveExtractor
 
             $bytes += strlen($chunk);
 
-            if ($bytes > self::MAX_ENTRY_BYTES || ($expectedBytes > 0 && $bytes > $expectedBytes)) {
+            // The total limit counts declared sizes, so an entry must not hold more than it declares, also when that is 0.
+            if ($bytes > self::MAX_ENTRY_BYTES || $bytes > $expectedBytes) {
                 throw new PrecompiledAssetSecurityException('Precompiled asset archive entry exceeds the configured extraction limits.');
             }
 
