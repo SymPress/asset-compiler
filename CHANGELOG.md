@@ -4,6 +4,10 @@ All notable changes to this package will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions should follow semantic versioning.
 
+## 1.0.10 — 2026-12-23
+
+- Refuse ZIP entries that contain more data than they declare, also when they declare a size of 0. Such entries were not counted towards the total extraction limit.
+
 ## 1.0.9 — 2026-12-18
 
 - Update affected Symfony components in the lock file to 8.1.15. Update the development lock to Composer 2.11.4.
